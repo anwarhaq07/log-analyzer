@@ -1,0 +1,7 @@
+2025-11-30 16:10:45 ERROR: USB device not detected
+2025-11-30 16:12:00 INFO: USB device connected
+2025-11-30 16:15:22 FAIL: Display did not initialize
+2025-11-30 16:20:05 WARNING: Ethernet link unstable
+2025-11-30 16:22:33 DISCONNECT: Keyboard removed unexpectedly
+2025-11-30 16:25:01 INFO: Test completed successfully
+
