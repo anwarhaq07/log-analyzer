@@ -5,11 +5,20 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class LogAnalyzer {
 
     //Map to count all the keywords
     private static final Map<String, Integer> keywordCounts = new HashMap<>();
+
+    //Adding an Allowed types set
+    private static final Set<String> ALLOWED_TYPES = Set.of(
+            "ERROR",
+            "FAIL",
+            "WARNING",
+            "DISCONNECT"
+    );
 
     //Main Class of the project
     public static void main(String[] args){
@@ -76,12 +85,18 @@ public class LogAnalyzer {
             int secondSpace = line.indexOf(" ", firstSpace + 1);
             int colon = line.indexOf(":", secondSpace+1);
 
+            //Skip irrelevant log entries
+            String type = extractType(line);
+            if(type == null || !ALLOWED_TYPES.contains(type)){
+                System.out.println("Skipping line: " + line);
+                return null;
+            }
+
             if (firstSpace == -1 || secondSpace == -1 || colon == -1){
                 return null; //malformed line
             }
 
             String timestamp = line.substring(0, secondSpace);
-            String type = line.substring(secondSpace +1, colon).trim();
             String message = line.substring(colon + 1).trim();
 
             return new LogEntry(timestamp, type, message);
@@ -90,7 +105,22 @@ public class LogAnalyzer {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        return null;
+    }
 
+    private static String extractType(String line){
+
+        //Split by spaces
+        String[] parts = line.split("\\s+");
+
+        //Go through each word and check if it matches one of our known types
+        for (String word : parts) {
+            word = word.replaceAll("[^A-Za-z]", ""); //Remove brackets, colons, etc
+
+            if (ALLOWED_TYPES.contains(word)) {
+                return word;
+            }
+        }
         return null;
     }
 }
